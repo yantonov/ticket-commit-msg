@@ -83,3 +83,66 @@ pub fn system_environment() -> Result<Environment, String> {
         prefix: ticket_prefix_from_config.or(ticket_prefix_from_env),
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    fn environment(command: Command) -> Environment {
+        Environment {
+            executable: "/usr/local/bin/ticket-commit-msg".to_string(),
+            command,
+            commit_msg_tmp_file: None,
+            prefix: None,
+        }
+    }
+
+    #[test]
+    fn commit_msg_file_canonicalises_the_path() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("COMMIT_EDITMSG");
+        fs::write(&path, "Test commit").unwrap();
+        let mut env = environment(Command::PatchCommitMsg);
+        env.commit_msg_tmp_file = Some(path.to_str().unwrap().to_string());
+
+        assert_eq!(path.canonicalize().unwrap(), env.commit_msg_file().unwrap());
+    }
+
+    #[test]
+    fn commit_msg_file_without_a_path_is_an_error() {
+        let env = environment(Command::ShowUsage);
+
+        assert_eq!(
+            "Commit message temporary file should be passed as first argument",
+            env.commit_msg_file().unwrap_err()
+        );
+    }
+
+    #[test]
+    fn executable_name_is_the_last_component_of_the_path() {
+        let mut env = environment(Command::ShowUsage);
+        env.executable = "some/dir/ticket-commit-msg.exe".to_string();
+
+        assert_eq!("ticket-commit-msg.exe", env.executable_name());
+    }
+
+    #[test]
+    fn prefix_returns_what_was_set() {
+        let mut env = environment(Command::ShowUsage);
+        assert_eq!(None, env.prefix());
+
+        env.prefix = Some("JIRA: ".to_string());
+        assert_eq!(Some("JIRA: ".to_string()), env.prefix());
+    }
+
+    #[test]
+    fn command_returns_what_was_set() {
+        let env = environment(Command::ValidateBranch(Some("QUEUE-123".to_string())));
+
+        assert!(matches!(
+            env.command(),
+            Command::ValidateBranch(Some(branch)) if branch == "QUEUE-123"
+        ));
+    }
+}

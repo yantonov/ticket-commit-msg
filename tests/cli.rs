@@ -326,3 +326,35 @@ fn a_commit_message_file_literally_named_validate_flag_is_not_mistaken_for_the_f
     assert!(output.status.success(), "{}", stderr(&output));
     assert_eq!("Test commit\n\nQUEUE-123", repo.read(&msg_file));
 }
+
+// The same guard as the '-h' regression above, for the flag spelling a user is
+// most likely to type and to have a file named after.
+#[test]
+fn a_commit_message_file_literally_named_help_flag_is_not_mistaken_for_the_flag() {
+    let repo = Repo::new();
+    repo.checkout("QUEUE-123");
+    let msg_file = repo.commit_msg_file("--help", "Test commit");
+
+    let output = repo.hook().arg("--help").output().expect("the hook starts");
+
+    assert!(output.status.success(), "{}", stderr(&output));
+    assert_eq!("Test commit\n\nQUEUE-123", repo.read(&msg_file));
+}
+
+#[test]
+fn validate_trims_whitespace_around_the_branch_name() {
+    let repo = Repo::new();
+
+    let output = repo
+        .hook()
+        .args(["--validate", " QUEUE-123 "])
+        .output()
+        .expect("the hook starts");
+
+    assert!(output.status.success(), "{}", stderr(&output));
+    assert!(
+        stdout(&output).starts_with("branch:  QUEUE-123\n"),
+        "{}",
+        stdout(&output)
+    );
+}
