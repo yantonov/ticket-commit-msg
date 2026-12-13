@@ -1,4 +1,4 @@
-.PHONY: help help-all build release test check install outdated
+.PHONY: help help-all build release test coverage check install outdated
 
 .DEFAULT_GOAL := help
 
@@ -22,6 +22,7 @@ help-all:
 	@echo "  install  - Build release and install to ~/.local/bin"
 	@echo ""
 	@echo "Internal targets:"
+	@echo "  coverage - Coverage report (requires cargo-llvm-cov)"
 	@echo "  outdated - List outdated dependencies"
 
 build:
@@ -32,6 +33,9 @@ release:
 
 test:
 	cargo test
+
+coverage:
+	cargo llvm-cov
 
 check: build test
 	@echo "ALL CHECKS PASSED"
