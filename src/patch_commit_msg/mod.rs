@@ -171,6 +171,17 @@ mod tests {
     }
 
     #[test]
+    fn empty_commit_message_expect_append() {
+        let result = patch_commit_msg(
+            &vector_of_string(vec![]),
+            &Some("ISSUE-123".to_string()),
+            &None,
+        );
+        let expected = vector_of_string(vec!["", "ISSUE-123"]);
+        assert_eq!(&expected, &result);
+    }
+
+    #[test]
     fn non_empty_prefix_with_space_expect_append() {
         let result = patch_commit_msg(
             &vector_of_string(vec!["1", "2"]),
@@ -396,6 +407,17 @@ mod tests {
             "ISSUE-124",
             "Another-Service_Info: 333444",
         ]);
+        assert_eq!(&expected, &result);
+    }
+
+    #[test]
+    fn ticket_line_is_the_last_line_expect_do_nothing() {
+        let result = patch_commit_msg(
+            &vector_of_string(vec!["1", "", "Ticket: ISSUE-123"]),
+            &Some("ISSUE-123".to_string()),
+            &Some("Ticket: ".to_string()),
+        );
+        let expected = vector_of_string(vec!["1", "", "Ticket: ISSUE-123"]);
         assert_eq!(&expected, &result);
     }
 
