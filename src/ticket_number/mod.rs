@@ -62,4 +62,34 @@ mod tests {
     fn release_branch() {
         assert!(ticket_number("users/username/project/release/1.2.3.4").is_none());
     }
+
+    #[test]
+    fn dash_without_digits() {
+        assert!(ticket_number("QUEUE-").is_none());
+    }
+
+    #[test]
+    fn lowercase_key() {
+        assert!(ticket_number("queue-123").is_none());
+    }
+
+    #[test]
+    fn key_without_dash() {
+        assert!(ticket_number("QUEUE123").is_none());
+    }
+
+    #[test]
+    fn digits_only() {
+        assert!(ticket_number("123").is_none());
+    }
+
+    #[test]
+    fn digits_stopped_by_non_digit() {
+        assert_eq!("QUEUE-123", ticket_number("QUEUE-123abc").unwrap());
+    }
+
+    #[test]
+    fn empty_branch_name() {
+        assert!(ticket_number("").is_none());
+    }
 }
