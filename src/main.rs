@@ -98,3 +98,47 @@ fn main() {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // The prefix from `git config` depends on the developer's machine, so
+    // these assert only what does not: the returned Result.
+    #[test]
+    fn usage_succeeds() {
+        let env = environment::system_environment().expect("a system environment");
+
+        assert_eq!(Ok(()), usage(&env));
+    }
+
+    #[test]
+    fn validate_branch_accepts_a_branch_with_a_ticket() {
+        let env = environment::system_environment().expect("a system environment");
+
+        assert_eq!(
+            Ok(()),
+            validate_branch(&env, &Some("QUEUE-123".to_string()))
+        );
+    }
+
+    #[test]
+    fn validate_branch_rejects_a_branch_without_a_ticket() {
+        let env = environment::system_environment().expect("a system environment");
+
+        assert_eq!(
+            "no ticket number found in branch name",
+            validate_branch(&env, &Some("chore/cleanup".to_string())).unwrap_err()
+        );
+    }
+
+    #[test]
+    fn validate_branch_without_a_branch_name_is_an_error() {
+        let env = environment::system_environment().expect("a system environment");
+
+        assert_eq!(
+            "branch name should be passed after --validate",
+            validate_branch(&env, &None).unwrap_err()
+        );
+    }
+}
